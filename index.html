@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Does Reinforcement Learning Really Incentivize Video Generation Reasoning? Introducing Video-Verifier, an agentic visual verifier that removes the verification bottleneck in closed-loop video RL.">
+  <meta name="keywords" content="Video-Verifier, Video Generation Reasoning, Reinforcement Learning, Visual Verification, Agentic Verifier, RLVR">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Does Reinforcement Learning Really Incentivize Video Generation Reasoning?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script defer src="./static/js/index.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="page-shell nav-layout">
+    <a class="home-link" href="https://www.mubuky.com/" target="_blank" rel="noopener noreferrer" aria-label="Author homepage">
+      <i class="fas fa-home" aria-hidden="true"></i>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="nav-menu" aria-expanded="false" aria-label="Open navigation menu">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+    <div class="nav-menu" id="nav-menu">
+      <a href="#diagnosis">Diagnosis</a>
+      <a href="#method">Method</a>
+      <a href="#results">RL Results</a>
+      <a href="#citation">Citation</a>
+      <div class="research-dropdown" id="research-navigation">
+        <button class="research-toggle" id="research-toggle" type="button" aria-expanded="false" aria-controls="research-menu">
+          More Research <span class="dropdown-arrow" aria-hidden="true"></span>
+        </button>
+        <div class="research-menu" id="research-menu">
+          <a href="https://www.mubuky.com/Self-Foveate/" target="_blank" rel="noopener noreferrer">Self-Foveate</a>
+          <a href="https://tongjingqi.github.io/AI-Can-Learn-Scientific-Taste/" target="_blank" rel="noopener noreferrer">AI Can Learn Scientific Taste</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="publication-header">
+  <div class="page-shell">
+    <h1 class="publication-title">Does Reinforcement Learning Really Incentivize Video Generation Reasoning?</h1>
+    <div class="publication-authors">
+      <span class="author-block"><a href="https://www.mubuky.com/" target="_blank" rel="noopener noreferrer">Mingzhe Li</a><sup>1,2,3,*</sup>,</span>
+      <span class="author-block">Jingqi Tong<sup>1,2,3,*</sup>,</span>
+      <span class="author-block">Ruoyi Wang<sup>1,&ddagger;</sup>,</span>
+      <span class="author-block">Hongji Chen<sup>1,2,&ddagger;</sup>,</span>
+      <span class="author-block">Hangcheng Li<sup>1,2,3,&ddagger;</sup>,</span>
+      <span class="author-block">Yongzhuo Yang<sup>1,2,3,&ddagger;</sup>,</span>
+      <span class="author-block">Yurong Mou<sup>1,2,3,&ddagger;</sup>,</span>
+      <span class="author-block">Shaoyang Meng<sup>4,&ddagger;</sup>,</span>
+      <span class="author-block">Hokin Deng<sup>5</sup>,</span>
+      <span class="author-block">Yining Zheng<sup>1,2,3</sup>,</span>
+      <span class="author-block">Jun Zhao<sup>1</sup>,</span>
+      <span class="author-block">Xinchi Chen<sup>1,2,3,&dagger;</sup></span>
+    </div>
+
+    <div class="publication-affiliations">
+      <span class="author-block"><sup>1</sup>Fudan University</span>
+      <span class="author-block"><sup>2</sup>Shanghai Innovation Institute</span>
+      <span class="author-block"><sup>3</sup>OpenMOSS Team</span>
+      <span class="author-block"><sup>4</sup>UCAS</span>
+      <span class="author-block"><sup>5</sup>CMU</span>
+    </div>
+    <div class="publication-notes">
+      <span class="author-block"><sup>*</sup>Equal contribution.</span>
+      <span class="author-block"><sup>&ddagger;</sup>Core contributors.</span>
+      <span class="author-block"><sup>&dagger;</sup>Corresponding author.</span>
+    </div>
+
+    <div class="publication-links" aria-label="Paper resources">
+      <span class="link-block">
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/Mubuky/Video-Verifier"
+           class="button is-rounded resource-link">
+          <span class="icon" aria-hidden="true"><i class="fab fa-github"></i></span>
+          <span>Code</span>
+        </a>
+      </span>
+      <span class="link-block">
+        <a target="_blank" rel="noopener noreferrer" href="https://github.com/Mubuky/Video-Verifier/tree/main/examples"
+           class="button is-rounded resource-link">
+          <span class="icon" aria-hidden="true"><i class="fas fa-sitemap"></i></span>
+          <span>Skill Trees</span>
+        </a>
+      </span>
+      <span class="link-block">
+        <span class="button is-rounded resource-link resource-link--muted" aria-disabled="true">
+          <span class="icon" aria-hidden="true"><i class="ai ai-arxiv"></i></span>
+          <span>arXiv (Coming Soon)</span>
+        </span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<section class="tldr-section" aria-labelledby="tldr-label">
+  <div class="page-shell reading-shell">
+    <span class="tldr-badge" id="tldr-label">TL;DR</span>
+    <p class="tldr-copy">
+      Video RL fails from a <strong class="highlight">verification bottleneck</strong>, not RL itself.<br>
+      <strong class="highlight">Video-Verifier</strong> learns reusable visual skills &amp; uses tools (<strong class="highlight">96.6%</strong> acc.),<br>
+      unlocking <strong class="highlight">count extrapolation</strong> and <strong class="highlight">zero-shot task composition</strong> in RL.
+    </p>
+  </div>
+</section>
+
+<main id="main-content">
+  <section class="paper-section abstract-section" id="abstract" aria-labelledby="abstract-title">
+    <div class="page-shell reading-shell">
+      <h2 class="section-heading" id="abstract-title">Abstract</h2>
+      <div class="content abstract-copy">
+        <p>
+          Reinforcement learning (RL) has substantially improved reasoning in language models, yet whether it incentivizes reasoning in video generation remains unclear. We show that current video RL often fails because of a verification bottleneck: existing visual verifiers make frequent errors and provide unreliable rewards. Language reasoning can often be verified by checking explicit answers with rule-based verifiers, whereas visual reasoning requires checking both the intermediate process and the entire scene across frames. Because predefined rules cannot cover every case, benchmark rule-based verifiers miss errors such as extra objects or wrong steps while rejecting correct solutions. To address this bottleneck, we introduce <b>Video-Verifier</b>, an agentic verifier for visual reasoning. First, it learns reusable verification skills from training puzzles and demonstrations. Then, given a new video, the agent selects relevant skills and uses visual tools to inspect key frames and regions. Without per-task code or test-time ground truth, <b>Video-Verifier</b> reaches <b>96.6%</b> verification accuracy on 500 videos and <b>98.0%</b> on held-out task families. In closed-loop RL, Rule-based RL raises scores while cutting placement accuracy from 56.9% to 25.0%, whereas <b>Video-Verifier RL</b> lifts it to 66.7%, extrapolates to more objects and generalizes to held-out task compositions. Together, these results show that RL can incentivize genuine video generation reasoning when verification is reliable.
+        </p>
+      </div>
+    </div>
+    <div class="page-shell">
+      <figure class="paper-figure paper-figure--compact">
+        <a class="figure-link" href="./static/images/overview.png" target="_blank" rel="noopener noreferrer" aria-label="View overview figure at full size">
+          <img src="./static/images/overview.png" width="1176" height="583"
+               alt="Overview: Video-Verifier accuracy vs rule-based verifiers, and closed-loop RL extrapolation and composition gains." loading="eager" decoding="async">
+        </a>
+        <figcaption class="figure-caption">
+          <span><b>Overview.</b> (a) Video-Verifier reaches 96.6% accuracy vs. 86.2% for rules; (b) reverses Rule-based RL collapse on multi-object placement; (c) doubles zero-shot task composition.</span>
+          <a href="./static/images/overview.png" target="_blank" rel="noopener noreferrer">View full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Section 1: Verification Bottleneck (3 videos per row!) -->
+  <section class="paper-section paper-section--subtle" id="diagnosis" aria-labelledby="diagnosis-title">
+    <div class="page-shell">
+      <h2 class="section-heading" id="diagnosis-title">The Verification Bottleneck</h2>
+      <p class="section-intro">
+        On 500 blind-reviewed videos, the benchmark rule verifier reaches only <b>86.2%</b> accuracy—accepting <b>32 failures</b> (10 scoring 100) while rejecting <b>37 correct solutions</b> (9 scoring 0).
+      </p>
+
+      <div class="video-group">
+        <div class="video-group-head">
+          <h3 class="video-group-title video-group-title--fail">False Accepts — Wrong videos scoring 98–100 (Video-Verifier rejects)</h3>
+        </div>
+        <div class="video-grid">
+          <div class="video-item">
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/fa_g15.mp4"></video>
+            <p class="video-title">G-15 Shortest Path &middot; <span class="tag-fail">Rule 99.6</span></p>
+            <p class="video-note">Backtracks (10 vs. 6 steps); rule ignores step order.</p>
+          </div>
+          <div class="video-item">
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/fa_o23.mp4"></video>
+            <p class="video-title">O-23 Domino Chain &middot; <span class="tag-fail">Rule 98.4</span></p>
+            <p class="video-note">3 extra dominoes appear; rule only tracks initial 8.</p>
+          </div>
+          <div class="video-item">
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/fa_g54.mp4"></video>
+            <p class="video-title">G-54 Color Lines &middot; <span class="tag-fail">Rule 98.4</span></p>
+            <p class="video-note">Cross-color spaghetti lines; mask rule misses blue crossing.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-group">
+        <div class="video-group-head">
+          <h3 class="video-group-title video-group-title--pass">False Rejects — Correct solutions scoring 0.0 (Video-Verifier accepts)</h3>
+        </div>
+        <div class="video-grid">
+          <div class="video-item">
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/fr_g135.mp4"></video>
+            <p class="video-title">G-135 Alternating Seq. &middot; <span class="tag-pass">Rule 0.0</span></p>
+            <p class="video-note">Correct choice circled; HSV filter counts red shapes.</p>
+          </div>
+          <div class="video-item">
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/fr_o10.mp4"></video>
+            <p class="video-title">O-10 Shape Analogy &middot; <span class="tag-pass">Rule 0.0</span></p>
+            <p class="video-note">Valid dashed arrow; rule compares single largest contour.</p>
+          </div>
+          <div class="video-item">
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/fr_g221.mp4"></video>
+            <p class="video-title">G-221 Innermost Square &middot; <span class="tag-pass">Rule 0.0</span></p>
+            <p class="video-note">Correct blue outline; rejected by brittle rule check.</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="paper-figure paper-figure--compact">
+        <a class="figure-link" href="./static/images/scorer_diagnosis.png" target="_blank" rel="noopener noreferrer" aria-label="View calibration diagnosis at full size">
+          <img src="./static/images/scorer_diagnosis.png" width="1176" height="428"
+               alt="Rule-based score overlap and false-accept vs false-reject trade-off." loading="lazy" decoding="async">
+        </a>
+        <figcaption class="figure-caption">
+          <span><b>Rule Score Calibration.</b> No threshold eliminates both false accepts and false rejects; Video-Verifier reaches 96.6% accuracy (2.4% FA).</span>
+          <a href="./static/images/scorer_diagnosis.png" target="_blank" rel="noopener noreferrer">View full size ↗</a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Section 2: Video-Verifier Method & Benchmarks -->
+  <section class="paper-section" id="method" aria-labelledby="method-title">
+    <div class="page-shell">
+      <h2 class="section-heading" id="method-title">Video-Verifier Framework</h2>
+      <p class="section-intro">
+        <b>Video-Verifier</b> separates <em>what to check</em> from <em>where to look</em>—needing no per-task code or test-time ground truth.
+      </p>
+
+      <ul class="feature-list feature-list--numbered" role="list">
+        <li>
+          <strong class="highlight">Learn Reusable Skills</strong>
+          Distills training demonstrations into a frozen domain-to-leaf skill tree shared across related tasks.
+        </li>
+        <li>
+          <strong class="highlight">Inspect with Visual Tools</strong>
+          Routes to matching skills and calls frame search, crops, and Python/OpenCV to verify outcomes and trajectories.
+        </li>
+        <li>
+          <strong class="highlight">Transfer Zero-Shot</strong>
+          Generalizes to held-out task families (<b>98.0%</b>), weaker VLM backbones, and Sora-2 VideoThinkBench (<b>93.0%</b>).
+        </li>
+      </ul>
+
+      <figure class="paper-figure paper-figure--compact">
+        <a class="figure-link" href="./static/images/pipeline.png" target="_blank" rel="noopener noreferrer" aria-label="View Video-Verifier pipeline at full size">
+          <img src="./static/images/pipeline.png" width="1176" height="558"
+               alt="Two-stage Video-Verifier architecture: offline skill tree learning and online tool-using inspection." loading="lazy" decoding="async">
+        </a>
+        <figcaption class="figure-caption figure-caption--link-only">
+          <a href="./static/images/pipeline.png" target="_blank" rel="noopener noreferrer">View full size ↗</a>
+        </figcaption>
+      </figure>
+
+      <p class="table-scroll-hint" id="verify-table-hint">Scroll horizontally to compare all metrics. →</p>
+      <div class="table-shell" data-scroll-table>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="method-title" aria-describedby="verify-table-hint">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col" class="sticky-column">Verifier</th>
+                <th scope="col">VBVR-Pro Acc. (%) &uarr;</th>
+                <th scope="col">F1 (%) &uarr;</th>
+                <th scope="col">FA (%) &darr;</th>
+                <th scope="col">FR (%) &darr;</th>
+                <th scope="col">OOD (250) &uarr;</th>
+                <th scope="col">VideoThinkBench &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="sticky-column">Rule-based (oracle &ge;90)</th>
+                <td>86.2</td><td>71.8</td><td>8.5</td><td>29.6</td><td>85.2</td><td>83.0*</td>
+              </tr>
+              <tr>
+                <th scope="row" class="sticky-column">Single-pass VLM (32 frames)</th>
+                <td>89.0</td><td>82.1</td><td>11.6</td><td>6.4</td><td>92.4</td><td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row" class="sticky-column">Tools only</th>
+                <td>92.4</td><td>85.9</td><td>7.7</td><td>7.2</td><td>95.2</td><td>88.0</td>
+              </tr>
+              <tr>
+                <th scope="row" class="sticky-column">Text checklists (50 families)</th>
+                <td>92.0</td><td>82.0</td><td>1.6</td><td>27.2</td><td>&mdash;</td><td>&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row" class="sticky-column"><b>Video-Verifier (Ours)</b></th>
+                <td class="best">96.6</td><td class="best">93.2</td><td class="best">2.4</td><td class="best">6.4</td><td class="best">98.0</td><td class="best">93.0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="table-footnote">All VLM rows use Qwen3.8-27B on 500 blind-reviewed videos. *Official final-frame evaluator on 100 Sora-2 VideoThinkBench videos (full-video human review).</p>
+    </div>
+  </section>
+
+  <!-- Section 3: Closed-Loop RL Comparisons (3 videos per row!) -->
+  <section class="paper-section paper-section--subtle" id="results" aria-labelledby="results-title">
+    <div class="page-shell">
+      <h2 class="section-heading" id="results-title">Closed-Loop Video-Verifier RL</h2>
+      <p class="section-intro">
+        Inside closed-loop DanceGRPO, frozen <b>Video-Verifier</b> eliminates reward hacking and unlocks count extrapolation, zero-shot composition, and faithful physics.
+      </p>
+
+      <!-- Study 1: G-5 Placement -->
+      <div class="video-group" data-case-group>
+        <div class="video-group-head">
+          <h3 class="video-group-title">1. Multi-Object Count Extrapolation (G-5 Placement)</h3>
+          <p class="video-group-stat">Trained on <em>N</em>=2 only &middot; Rule-based RL: <span class="tag-fail">56.9% &rarr; 25.0%</span> &middot; Video-Verifier RL: <span class="tag-pass">66.7%</span> (held-out <em>N</em>=3,4: <b>54.2%</b>)</p>
+        </div>
+        <div class="case-switcher" role="group" aria-label="G-5 held-out cases">
+          <button class="case-btn is-active" type="button" aria-pressed="true"
+            data-case='[{"arm":"Before RL","tone":"","src":"./static/videos/g5_c1_before.mp4","note":"Error 92.6 px &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Rule-based RL","tone":"fail","src":"./static/videos/g5_c1_rule.mp4","note":"Rule 100.0 &middot; Drift 17.5 px &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Video-Verifier RL","tone":"pass","src":"./static/videos/g5_c1_vv.mp4","note":"Error 7.4 px &middot; Drift 0.02 px &middot; <span class=\"tag-pass\">Pass</span>"}]'>
+            Held-out N=3 (#00091001)
+          </button>
+          <button class="case-btn" type="button" aria-pressed="false"
+            data-case='[{"arm":"Before RL","tone":"","src":"./static/videos/g5_c2_before.mp4","note":"Error 189.9 px &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Rule-based RL","tone":"fail","src":"./static/videos/g5_c2_rule.mp4","note":"Error 196.8 px &middot; Drift 34.7 px &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Video-Verifier RL","tone":"pass","src":"./static/videos/g5_c2_vv.mp4","note":"Error 11.2 px &middot; Drift 0.10 px &middot; <span class=\"tag-pass\">Pass</span>"}]'>
+            Held-out N=4 (#00092015)
+          </button>
+          <button class="case-btn" type="button" aria-pressed="false"
+            data-case='[{"arm":"Before RL","tone":"","src":"./static/videos/g5_c3_before.mp4","note":"Misaligned &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Rule-based RL","tone":"fail","src":"./static/videos/g5_c3_rule.mp4","note":"Rule 99.2 &middot; Drift 27.4 px &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Video-Verifier RL","tone":"pass","src":"./static/videos/g5_c3_vv.mp4","note":"Error 9.3 px &middot; Drift 0.10 px &middot; <span class=\"tag-pass\">Pass</span>"}]'>
+            Held-out N=4 (#00092009)
+          </button>
+        </div>
+        <div class="video-grid">
+          <div class="video-item">
+            <p class="video-arm">Before RL</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/g5_c1_before.mp4"></video>
+            <p class="video-note">Error 92.6 px &middot; <span class="tag-fail">Fail</span></p>
+          </div>
+          <div class="video-item">
+            <p class="video-arm video-arm--fail">Rule-based RL</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/g5_c1_rule.mp4"></video>
+            <p class="video-note">Rule 100.0 &middot; Drift 17.5 px &middot; <span class="tag-fail">Fail</span></p>
+          </div>
+          <div class="video-item">
+            <p class="video-arm video-arm--pass">Video-Verifier RL</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/g5_c1_vv.mp4"></video>
+            <p class="video-note">Error 7.4 px &middot; Drift 0.02 px &middot; <span class="tag-pass">Pass</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Study 2: G-25 Zero-Shot Composition -->
+      <div class="video-group" data-case-group>
+        <div class="video-group-head">
+          <h3 class="video-group-title">2. Zero-Shot Task Composition (G-25 Rotate + Translate)</h3>
+          <p class="video-group-stat">Trained on atomic tasks only &middot; Held-out composed: <span class="tag-pass">16.7% &rarr; 33.3% (2.0&times;)</span>, <b>0</b> forgetting</p>
+        </div>
+        <div class="case-switcher" role="group" aria-label="G-25 held-out composed cases">
+          <button class="case-btn is-active" type="button" aria-pressed="true"
+            data-case='[{"arm":"Before RL","tone":"fail","src":"./static/videos/g25_c1_before.mp4","note":"Wrong angle &amp; position &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Video-Verifier RL","tone":"pass","src":"./static/videos/g25_c1_vv.mp4","note":"Clean 2-stage composition &middot; <span class=\"tag-pass\">Pass</span>"},{"arm":"Ground Truth","tone":"","src":"./static/videos/g25_c1_gt.mp4","note":"Reference trajectory"}]'>
+            Composed N=4 (#95005)
+          </button>
+          <button class="case-btn" type="button" aria-pressed="false"
+            data-case='[{"arm":"Before RL","tone":"fail","src":"./static/videos/g25_c2_before.mp4","note":"Shapes misaligned &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Video-Verifier RL","tone":"pass","src":"./static/videos/g25_c2_vv.mp4","note":"All 4 rotated &amp; aligned &middot; <span class=\"tag-pass\">Pass</span>"},{"arm":"Ground Truth","tone":"","src":"./static/videos/g25_c2_gt.mp4","note":"Reference trajectory"}]'>
+            Composed N=4 (#95002)
+          </button>
+          <button class="case-btn" type="button" aria-pressed="false"
+            data-case='[{"arm":"Before RL","tone":"fail","src":"./static/videos/g25_c3_before.mp4","note":"Triangle erased mid-move &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Video-Verifier RL","tone":"pass","src":"./static/videos/g25_c3_vv.mp4","note":"Both shapes preserved &middot; <span class=\"tag-pass\">Pass</span>"},{"arm":"Ground Truth","tone":"","src":"./static/videos/g25_c3_gt.mp4","note":"Reference trajectory"}]'>
+            Composed N=2 (#95006)
+          </button>
+        </div>
+        <div class="video-grid">
+          <div class="video-item">
+            <p class="video-arm video-arm--fail">Before RL</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/g25_c1_before.mp4"></video>
+            <p class="video-note">Wrong angle &amp; position &middot; <span class="tag-fail">Fail</span></p>
+          </div>
+          <div class="video-item">
+            <p class="video-arm video-arm--pass">Video-Verifier RL</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/g25_c1_vv.mp4"></video>
+            <p class="video-note">Clean 2-stage composition &middot; <span class="tag-pass">Pass</span></p>
+          </div>
+          <div class="video-item">
+            <p class="video-arm">Ground Truth</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/g25_c1_gt.mp4"></video>
+            <p class="video-note">Reference trajectory</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Study 3: O-24 Domino Gap Physics -->
+      <div class="video-group video-group--wide" data-case-group>
+        <div class="video-group-head">
+          <h3 class="video-group-title">3. Domino Gap Physics Control (O-24 Domino)</h3>
+          <p class="video-group-stat">495-video dual-blind review (&kappa;=0.88) &middot; Rule-based RL: <span class="tag-fail">22.2% (Rule 96.5)</span> &middot; Video-Verifier RL: <span class="tag-pass">86.7% (+64.4 pp)</span></p>
+        </div>
+        <div class="case-switcher" role="group" aria-label="O-24 domino cases">
+          <button class="case-btn is-active" type="button" aria-pressed="true"
+            data-case='[{"arm":"Reference","tone":"","src":"./static/videos/o24_c_gt.mp4","note":"Stops after #3 (#4&ndash;#7 stand)"},{"arm":"Before RL (SFT)","tone":"fail","src":"./static/videos/o24_c_sft.mp4","note":"Rule 52 &middot; Knocks all 7 &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Video-Verifier RL","tone":"pass","src":"./static/videos/o24_c_vv.mp4","note":"Rule 88 &middot; Stops at gap &middot; <span class=\"tag-pass\">Pass</span>"}]'>
+            (c) Stop at Gap
+          </button>
+          <button class="case-btn" type="button" aria-pressed="false"
+            data-case='[{"arm":"Reference","tone":"","src":"./static/videos/o24_d_gt.mp4","note":"Stops after #2 (#3&ndash;#7 stand)"},{"arm":"Before RL (SFT)","tone":"fail","src":"./static/videos/o24_d_sft.mp4","note":"Rule 52 &middot; All fall &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Rule-based RL","tone":"fail","src":"./static/videos/o24_d_rule.mp4","note":"Rule 100 &middot; Spawns extra green domino &middot; <span class=\"tag-fail\">Fail</span>"}]'>
+            (d) Extra Domino (Rule 100)
+          </button>
+          <button class="case-btn" type="button" aria-pressed="false"
+            data-case='[{"arm":"Reference","tone":"","src":"./static/videos/o24_e_gt.mp4","note":"Stops after #2 (#3&ndash;#8 stand)"},{"arm":"Before RL (SFT)","tone":"fail","src":"./static/videos/o24_e_sft.mp4","note":"Rule 15 &middot; All fall &middot; <span class=\"tag-fail\">Fail</span>"},{"arm":"Video-Verifier RL","tone":"pass","src":"./static/videos/o24_e_vv.mp4","note":"Rule 25 &middot; Valid stop penalized &middot; <span class=\"tag-pass\">Pass</span>"}]'>
+            (e) Valid Stop (Rule 25)
+          </button>
+        </div>
+        <div class="video-grid">
+          <div class="video-item">
+            <p class="video-arm">Reference</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/o24_c_gt.mp4"></video>
+            <p class="video-note">Stops after #3 (#4&ndash;#7 stand)</p>
+          </div>
+          <div class="video-item">
+            <p class="video-arm video-arm--fail">Before RL (SFT)</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/o24_c_sft.mp4"></video>
+            <p class="video-note">Rule 52 &middot; Knocks all 7 &middot; <span class="tag-fail">Fail</span></p>
+          </div>
+          <div class="video-item">
+            <p class="video-arm video-arm--pass">Video-Verifier RL</p>
+            <video autoplay loop muted playsinline controls preload="metadata" src="./static/videos/o24_c_vv.mp4"></video>
+            <p class="video-note">Rule 88 &middot; Stops at gap &middot; <span class="tag-pass">Pass</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quantitative RL Summary Table + Figures -->
+      <p class="table-scroll-hint" id="rl-table-hint">Scroll horizontally to view full RL summary. →</p>
+      <div class="table-shell" data-scroll-table>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="results-title" aria-describedby="rl-table-hint">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col" class="sticky-column">Task &amp; Method</th>
+                <th scope="col">Rule Score</th>
+                <th scope="col">In-Domain / Atomic</th>
+                <th scope="col">Held-Out Generalization</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><th colspan="4" scope="rowgroup"><span class="group-label">G-5 Placement (trained on N=2 only; 72 held-out puzzles)</span></th></tr>
+              <tr><th scope="row" class="sticky-column">Before RL</th><td>71.7</td><td>87.5% (N=2)</td><td>41.7% (N=3,4) &middot; 56.9% all</td></tr>
+              <tr><th scope="row" class="sticky-column">Rule-based RL</th><td>83.1</td><td class="bad">50.0% (N=2)</td><td class="bad">12.5% (N=3,4) &middot; 25.0% all</td></tr>
+              <tr><th scope="row" class="sticky-column"><b>Video-Verifier RL</b></th><td>49.9</td><td class="best">91.7% (N=2)</td><td class="best">54.2% (N=3,4) &middot; 66.7% all</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="group-row"><th colspan="4" scope="rowgroup"><span class="group-label">G-25 Composition (trained on atomic Rotate &amp; Translate only; 144 blind-reviewed videos)</span></th></tr>
+              <tr><th scope="row" class="sticky-column">Before RL</th><td>&mdash;</td><td>79.2% Rot / 41.7% Trans</td><td>16.7% Composed</td></tr>
+              <tr><th scope="row" class="sticky-column"><b>Video-Verifier RL</b></th><td>&mdash;</td><td class="best">83.3% Rot / 62.5% Trans</td><td class="best">33.3% Composed (2.0&times;)</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="group-row"><th colspan="4" scope="rowgroup"><span class="group-label">O-24 Domino Gap Physics (495 dual-blind reviewed videos, &kappa;=0.876)</span></th></tr>
+              <tr><th scope="row" class="sticky-column">Before RL (SFT)</th><td>88.6</td><td>&mdash;</td><td>0.0% Human Pass</td></tr>
+              <tr><th scope="row" class="sticky-column">Rule-based RL</th><td>96.5</td><td>&mdash;</td><td class="bad">22.2% Human Pass</td></tr>
+              <tr><th scope="row" class="sticky-column"><b>Video-Verifier RL</b></th><td>&mdash;</td><td>&mdash;</td><td class="best">86.7% Human Pass (+64.4 pp)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="figure-grid">
+        <figure class="paper-figure">
+          <a class="figure-link" href="./static/images/g5_generalization.png" target="_blank" rel="noopener noreferrer" aria-label="View G-5 generalization curves at full size">
+            <img src="./static/images/g5_generalization.png" width="1176" height="455"
+                 alt="G-5 placement accuracy and rule score across N=2, 3, 4." loading="lazy" decoding="async">
+          </a>
+          <figcaption class="figure-caption">
+            <span>G-5 count extrapolation across <em>N</em>=2, 3, 4.</span>
+            <a href="./static/images/g5_generalization.png" target="_blank" rel="noopener noreferrer">View full size ↗</a>
+          </figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <a class="figure-link" href="./static/images/domino_comparison.png" target="_blank" rel="noopener noreferrer" aria-label="View O-24 domino comparison at full size">
+            <img src="./static/images/domino_comparison.png" width="1176" height="705"
+                 alt="O-24 training reward, dual-blind human pass rate, and qualitative final frames." loading="lazy" decoding="async">
+          </a>
+          <figcaption class="figure-caption">
+            <span>O-24 training reward vs. dual-blind human pass rate.</span>
+            <a href="./static/images/domino_comparison.png" target="_blank" rel="noopener noreferrer">View full size ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper-section citation-section" id="citation" aria-labelledby="citation-title">
+    <div class="page-shell reading-shell">
+      <h2 class="section-heading" id="citation-title">Citation</h2>
+      <pre class="citation-block" tabindex="0" aria-label="BibTeX citation"><code>@article{li2026videoverifier,
+  title={Does Reinforcement Learning Really Incentivize Video Generation Reasoning?},
+  author={Li, Mingzhe and Tong, Jingqi and Wang, Ruoyi and Chen, Hongji and Li, Hangcheng and Yang, Yongzhuo and Mou, Yurong and Meng, Shaoyang and Deng, Hokin and Zheng, Yining and Zhao, Jun and Chen, Xinchi},
+  year={2026}
+}</code></pre>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="page-shell">
+    <div class="footer-links">
+      <a href="https://github.com/Mubuky/Video-Verifier" target="_blank" rel="noopener noreferrer" aria-label="Code repository"><i class="fab fa-github" aria-hidden="true"></i></a>
+    </div>
+    <p>Website template borrowed from <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener noreferrer">Nerfies</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
