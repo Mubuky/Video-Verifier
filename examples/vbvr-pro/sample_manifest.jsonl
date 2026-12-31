@@ -1,0 +1,2 @@
+{"case_id": "g5_placement_001", "prompt": "Move each colored shape along a straight path onto its matching star and remain stationary until the video ends.", "video_path": "videos/g5_placement_001.mp4"}
+{"case_id": "g18_shortest_path_001", "prompt": "Move the yellow dot one cell at a time to reach the red target along a shortest path while avoiding black obstacle cells.", "video_path": "videos/g18_shortest_path_001.mp4"}
